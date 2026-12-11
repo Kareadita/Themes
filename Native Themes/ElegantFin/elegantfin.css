@@ -90,12 +90,22 @@
   --nav-offset: 68px;
   --nav-mobile-offset: 136px;
   --nav-compact-offset: 48px;
-  --viewport-offset: var(--nav-offset);
   --nav-stack-height: calc(var(--nav-offset) + 35px);
   --mobile-series-img-background: true;
 
-  --blur-height: clamp(140px, 20vh, 220px);
-  --content-safe-start: 135px;
+  /* Glass header: frosted over the nav row, then a short fade. Page content
+     starts in the tail of the fade, so nothing sits blurred at rest. */
+  --blur-height: calc(var(--nav-offset) + 40px);
+  --content-safe-start: calc(var(--nav-offset) + 32px);
+
+  /* Page frame: width the side nav takes, and the gap from it to page content */
+  --side-nav-reserve: 0px;
+  --page-gutter: 0px;
+
+  /* Nav row: room the menu, logo and search take on the left and the user
+     menu takes on the right; the page title is kept between them */
+  --nav-start-reserve: 104px;
+  --nav-end-reserve: 56px;
 
   /* Setting Item */
   --setting-header-text-color: rgb(209, 213, 219);
@@ -477,7 +487,7 @@
   --overlay-info-height: 232.91px;
 
   /* Card Sizing Tokens (responsive) */
-  --card-width: clamp(140px, 18vw, 170px);
+  --card-width: clamp(160px, 18vw, 170px);
   --card-aspect: 160 / 232.91;
   --card-title-height: 5.4em;
   --card-title-lines: 4;
@@ -492,10 +502,6 @@
   --nav-companion-top: 70px;
   --nav-companion-right: 42px;
   --nav-companion-btn-size: 36px;
-
-  /* Content Spacing */
-  --content-top-offset: 25px;
-  --page-offset-delta: 0px;
 }
 
 
@@ -581,6 +587,24 @@
 
 .bg-elegantfin app-side-nav-companion-bar {
   z-index: 1045 !important;
+}
+
+/* Dialogs and drawers open above the side nav (1100); their popovers above them */
+.bg-elegantfin ngb-modal-backdrop,
+.bg-elegantfin ngb-modal-window {
+  z-index: 1155 !important;
+}
+
+.bg-elegantfin ngb-offcanvas-backdrop {
+  z-index: 1140 !important;
+}
+
+.bg-elegantfin ngb-offcanvas-panel {
+  z-index: 1145 !important;
+}
+
+.bg-elegantfin ngb-popover-window {
+  z-index: 2100 !important;
 }
 
 .bg-elegantfin .side-nav-container.closed .side-nav-item .side-nav-text,
@@ -788,6 +812,9 @@
   overflow: hidden !important;
   width: 100% !important;
   position: relative !important;
+  /* Kavita offsets its fixed dropdown below the header; this one hangs off the search box */
+  top: 0 !important;
+  margin-top: 0 !important;
   max-height: none !important;
 }
 
@@ -853,6 +880,33 @@
 .bg-elegantfin app-annotation-card .card-footer {
   background: rgba(0, 0, 0, 0.2) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Annotation cards are 25rem wide; on a narrower screen they follow the screen */
+.bg-elegantfin app-annotation-card .annotation-card {
+  width: 100% !important;
+  max-width: 25rem !important;
+}
+
+html body.bg-elegantfin app-all-annotations #card-detail-layout-items-container {
+  grid-template-columns: repeat(auto-fill, min(25rem, 100%)) !important;
+}
+
+html body.bg-elegantfin app-all-annotations .card-detail-layout-item {
+  width: 100% !important;
+  max-width: 25rem !important;
+}
+
+/* Review cards: the same glass panel, so neighbours in the carousel read as separate cards */
+.bg-elegantfin app-review-card .review-card {
+  background: rgba(30, 40, 54, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.bg-elegantfin app-review-card .card-body {
+  padding: 0.5rem !important;
 }
 
 /* Reviews Tab Spacing - Prevents overlap with cards in volume-detail/series-detail */
@@ -1094,9 +1148,45 @@ body.bg-elegantfin app-root .side-nav-overlay.closed {
   box-shadow: 0 0 6px rgba(119, 91, 244, 0.6) !important;
 }
 
-/* Hide the library name row (e.g., "Books") */
+/* Meta title (a series' alternate name, a library name): the title under the cover says enough */
 .bg-elegantfin .card-body.meta-title {
   display: none !important;
+}
+
+/* On detail pages it carries what the card title does not: a chapter's own
+   title, or how a related series is related. Show it over the cover on
+   hover, above the action buttons. */
+@media (hover: hover) and (min-width: 481px) {
+
+  .bg-elegantfin :is(app-series-detail, app-volume-detail) .card-item-container:has(.card-title a[href*="/chapter/"]):hover>.card-body.meta-title,
+  .bg-elegantfin app-related-tab .card-item-container:has(.card-title a[href*="/series/"]:not([href*="/chapter/"]):not([href*="/volume/"]):not([href*="bookmarkMode"])):hover>.card-body.meta-title {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute !important;
+    top: calc(var(--overlay-info-height) - var(--overlay-btn-inset) - var(--overlay-btn-size) - 8px) !important;
+    bottom: auto !important;
+    left: 8px !important;
+    width: calc(100% - 16px) !important;
+    max-height: none !important;
+    transform: translateY(-100%) !important;
+    padding: 5px 8px !important;
+    background: rgba(0, 0, 0, 0.65) !important;
+    border-radius: 0.6em !important;
+    pointer-events: none !important;
+    z-index: 121 !important;
+  }
+
+  .bg-elegantfin :is(app-series-detail, app-volume-detail, app-related-tab) .card-item-container>.card-body.meta-title .card-content {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.3 !important;
+    color: white !important;
+    text-align: center !important;
+  }
 }
 
 /* Hide format icon completely */
@@ -1170,8 +1260,12 @@ html body.bg-elegantfin .card-title-container app-series-format i.fa-solid {
 }
 
 /* Angular CDK Overlays - MUST be strictly higher than the side-nav (1100) */
-.cdk-overlay-container,
 .bg-elegantfin .cdk-overlay-container {
+  z-index: 2100 !important;
+}
+
+/* Side-nav item menus render in a wrapper on <body> that Kavita stacks at 1055, under the open side nav */
+body.bg-elegantfin>.dropdown {
   z-index: 2100 !important;
 }
 
@@ -1215,6 +1309,21 @@ html body.bg-elegantfin div.dropdown-menu.show {
   width: 100% !important;
   min-height: var(--card-title-height) !important;
   background: transparent !important;
+}
+
+/* Detail-page cards are not virtualised, so a row is only as tall as its own
+   titles. The menu button then hangs off the top of the title instead of
+   assuming a fixed title height. */
+html body.bg-elegantfin :is(app-series-detail, app-volume-detail, app-chapter-detail) .card-title-container {
+  position: relative !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html body.bg-elegantfin :is(app-series-detail, app-volume-detail, app-chapter-detail) .card-title-container .card-actions {
+  bottom: calc(100% + var(--overlay-btn-inset) - 4px) !important;
 }
 
 .bg-elegantfin .card-title-container .card-title,
@@ -1542,6 +1651,57 @@ html body.bg-elegantfin app-image img.img-placeholder {
   pointer-events: none !important;
 }
 
+/* Keep the page title between the search box and the user menu. From 1200px
+   up both sides reserve the same width, which centres it on the viewport. */
+.bg-elegantfin app-side-nav-companion-bar {
+  box-sizing: border-box !important;
+  padding-left: var(--nav-start-reserve) !important;
+  padding-right: var(--nav-end-reserve) !important;
+}
+
+@media (min-width: 481px) {
+  :root .bg-elegantfin {
+    --nav-start-reserve: 185px;
+    --nav-end-reserve: 120px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root .bg-elegantfin {
+    --nav-start-reserve: calc(215px + clamp(120px, 16vw, 220px));
+    --nav-end-reserve: 260px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root .bg-elegantfin {
+    --nav-end-reserve: var(--nav-start-reserve);
+  }
+}
+
+.bg-elegantfin app-side-nav-companion-bar>div:first-child {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.bg-elegantfin app-side-nav-companion-bar :is(h2, h4)>span {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+.bg-elegantfin app-side-nav-companion-bar :is(h2, h4)>:is(app-promoted-icon, app-card-actionables) {
+  flex: none !important;
+}
+
+/* Item counts are the first thing to go when the row gets tight */
+@media (max-width: 1199px) {
+  .bg-elegantfin app-side-nav-companion-bar [subtitle] {
+    display: none !important;
+  }
+}
+
 /* Ensure inner elements (search, buttons) are clickable */
 .bg-elegantfin app-side-nav-companion-bar>* {
   pointer-events: auto !important;
@@ -1555,7 +1715,6 @@ html body.bg-elegantfin app-image img.img-placeholder {
 @media (max-width: 480px) {
   :root .bg-elegantfin {
     --nav-offset: 48px;
-    --viewport-offset: var(--nav-offset);
     --nav-stack-height: calc(var(--nav-offset) + 12px);
   }
 
@@ -1762,251 +1921,57 @@ html body.bg-elegantfin app-image img.img-placeholder {
   transform: scale(1.15) !important;
 }
 
-/* Remove any solid header space from main container */
-.bg-elegantfin app-library-detail .main-container,
-.bg-elegantfin app-all-series .main-container,
-.bg-elegantfin app-browse-people .main-container,
-.bg-elegantfin app-collection-detail .main-container,
-.bg-elegantfin app-reading-lists .main-container,
-.bg-elegantfin app-want-to-read .main-container,
-.bg-elegantfin app-all-collections .main-container,
-.bg-elegantfin app-bookmarks .main-container,
-.bg-elegantfin app-settings .main-container,
-.bg-elegantfin app-server-settings .main-container,
-.bg-elegantfin app-volume-detail .main-container,
-.bg-elegantfin app-chapter-detail .main-container {
-  padding-top: 0 !important;
-}
-
+/* --- Page frame ---------------------------------------------------------
+   Every routed page renders inside .companion-bar, so the offsets that clear
+   the glass header and the side nav live there. A page Kavita adds later is
+   covered without a rule of its own. */
 @media (min-width: 768px) {
-
-  .bg-elegantfin app-all-series .main-container,
-  .bg-elegantfin app-volume-detail .main-container,
-  .bg-elegantfin app-chapter-detail .main-container {
-    padding-top: var(--content-safe-start) !important;
-  }
-
-  .bg-elegantfin app-series-detail .main-container {
-    padding-top: var(--content-safe-start) !important;
-  }
-
-  /* Sidebar Handling for Series Detail & Static Pages (Desktop) */
-  app-series-detail .main-container,
-  app-person-detail .main-container,
-  app-dashboard .main-container,
-  app-settings .main-container,
-  app-server-settings .main-container,
-  app-collection-detail .main-container,
-  app-reading-lists .main-container,
-  app-want-to-read .main-container,
-  app-all-collections .main-container,
-  app-bookmarks .main-container,
-  app-volume-detail .main-container,
-  app-chapter-detail .main-container {
-    padding-left: 60px !important;
-    transition: padding-left 0.3s ease !important;
-  }
-
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-series-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-person-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-dashboard .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-settings .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-server-settings .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-collection-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-reading-lists .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-want-to-read .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-all-collections .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-bookmarks .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-volume-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-chapter-detail .main-container {
-    padding-left: var(--side-nav-width, 230px) !important;
-  }
-
-  /* Profile and Stats Layout (No .main-container exists natively inside app-profile) */
-  .bg-elegantfin app-profile,
-  .bg-elegantfin app-stats {
-    display: block !important;
-    padding-left: 60px !important;
-    padding-top: calc(var(--content-safe-start) + var(--page-offset-delta)) !important;
-    height: 100vh !important;
-    overflow-y: auto !important;
-    box-sizing: border-box !important;
-    transition: padding-left 0.3s ease !important;
-  }
-
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-profile,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-stats {
-    padding-left: var(--side-nav-width, 230px) !important;
-  }
-
-  /* Variable-based pages (Desktop) */
-  .bg-elegantfin app-library-detail .main-container,
-  .bg-elegantfin app-dashboard .main-container,
-  .bg-elegantfin app-collection-detail .main-container,
-  .bg-elegantfin app-person-detail .main-container,
-  .bg-elegantfin app-browse-people .main-container,
-  .bg-elegantfin app-reading-lists .main-container,
-  .bg-elegantfin app-want-to-read .main-container,
-  .bg-elegantfin app-all-collections .main-container,
-  .bg-elegantfin app-bookmarks .main-container,
-  .bg-elegantfin app-settings .main-container,
-  .bg-elegantfin app-server-settings .main-container,
-  .bg-elegantfin app-volume-detail .main-container,
-  .bg-elegantfin app-chapter-detail .main-container {
-    padding-top: calc(var(--content-safe-start) + var(--page-offset-delta)) !important;
-  }
-
-  /* Page-specific deltas (Desktop) */
-  .bg-elegantfin app-dashboard {
-    --page-offset-delta: 15px;
-  }
-
-  .bg-elegantfin app-person-detail {
-    --page-offset-delta: -25px;
-  }
-
-  .bg-elegantfin app-library-detail {
-    --page-offset-delta: -10px;
-    --viewport-offset: 3px;
-  }
-
-  .bg-elegantfin app-all-collections,
-  .bg-elegantfin app-reading-lists,
-  .bg-elegantfin app-want-to-read,
-  .bg-elegantfin app-bookmarks,
-  .bg-elegantfin app-settings,
-  .bg-elegantfin app-server-settings,
-  .bg-elegantfin app-browse-people,
-  .bg-elegantfin app-volume-detail,
-  .bg-elegantfin app-chapter-detail {
-    --page-offset-delta: 40px;
-  }
-
-  /* Nested container fix */
-  .bg-elegantfin app-want-to-read .main-container .main-container {
-    padding-top: 0 !important;
-  }
-
-  .bg-elegantfin app-dashboard .row.grid,
-  .bg-elegantfin app-collection-detail .row.grid,
-  .bg-elegantfin app-library-detail .row.grid,
-  .bg-elegantfin app-all-series .row.grid {
-    margin-top: 0;
-  }
-}
-
-@media (max-width: 767px) {
   :root .bg-elegantfin {
-    --content-top-offset: 40px;
-    --content-safe-start: 60px;
+    --side-nav-reserve: 60px;
   }
 
-  body.bg-elegantfin:has(:is(virtual-scroller, .virtual-scroller)) {
-    --content-safe-start: 135px;
-  }
-
-  .bg-elegantfin app-dashboard .main-container,
-  .bg-elegantfin app-collection-detail .main-container,
-  .bg-elegantfin app-browse-people .main-container,
-  .bg-elegantfin app-reading-lists .main-container,
-  .bg-elegantfin app-want-to-read .main-container,
-  .bg-elegantfin app-all-collections .main-container,
-  .bg-elegantfin app-bookmarks .main-container,
-  .bg-elegantfin app-settings .main-container,
-  .bg-elegantfin app-server-settings .main-container,
-  .bg-elegantfin app-series-detail .main-container,
-  .bg-elegantfin app-person-detail .main-container,
-  .bg-elegantfin app-library-detail .main-container,
-  .bg-elegantfin app-all-series .main-container {
-    padding-top: calc(var(--content-safe-start) + var(--page-offset-delta)) !important;
-  }
-
-  .bg-elegantfin app-settings .main-container,
-  .bg-elegantfin app-server-settings .main-container,
-  .bg-elegantfin app-dashboard .main-container,
-  .bg-elegantfin app-all-collections .main-container,
-  .bg-elegantfin app-reading-lists .main-container,
-  .bg-elegantfin app-want-to-read .main-container,
-  .bg-elegantfin app-bookmarks .main-container,
-  .bg-elegantfin app-collection-detail .main-container,
-  .bg-elegantfin app-series-detail .main-container,
-  .bg-elegantfin app-person-detail .main-container {
-    padding-top: 108px !important;
-  }
-
-  /* Page-specific deltas (Mobile) */
-  .bg-elegantfin app-dashboard,
-  .bg-elegantfin app-all-collections,
-  .bg-elegantfin app-reading-lists,
-  .bg-elegantfin app-want-to-read,
-  .bg-elegantfin app-bookmarks,
-  .bg-elegantfin app-settings,
-  .bg-elegantfin app-server-settings,
-  .bg-elegantfin app-browse-people,
-  .bg-elegantfin app-series-detail,
-  .bg-elegantfin app-person-detail,
-  .bg-elegantfin app-all-series {
-    --page-offset-delta: 30px;
-  }
-
-  .bg-elegantfin app-library-detail {
-    --page-offset-delta: 60px;
-  }
-
-  .bg-elegantfin app-collection-detail {
-    --page-offset-delta: 0px;
-    /* 20+0=20px */
-  }
-
-  /* Nested container fix */
-  .bg-elegantfin app-want-to-read .main-container .main-container {
-    padding-top: 0 !important;
-  }
-
-  /* Grid Margins (Preserved) */
-  .bg-elegantfin app-dashboard .row.grid,
-  .bg-elegantfin app-library-detail .row.grid,
-  .bg-elegantfin app-all-series .row.grid,
-  .bg-elegantfin app-volume-detail .row.grid,
-  .bg-elegantfin app-chapter-detail .row.grid {
-    margin-top: 15px;
-  }
-
-  /* Reader Clipping Fix - Ensures sidebar doesn't overlap reader content */
-  app-manga-reader,
-  app-pdf-reader,
-  app-book-reader {
-    padding-left: 60px !important;
-    transition: padding-left 0.3s ease !important;
-    display: block !important;
-  }
-
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-manga-reader,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-pdf-reader,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-book-reader {
-    padding-left: var(--side-nav-width, 230px) !important;
+  /* Open side nav (or the Settings nav): 10px inset, its width, 10px gap */
+  body.bg-elegantfin:has(.side-nav-container:not(.closed)) {
+    --side-nav-reserve: calc(var(--side-nav-width, 230px) + 20px);
   }
 }
 
-.bg-elegantfin app-library-detail .grid,
-.bg-elegantfin app-library-detail .grid.row,
-.bg-elegantfin app-all-series .grid,
-.bg-elegantfin app-all-series .grid.row,
-.bg-elegantfin app-browse-people .grid,
-.bg-elegantfin app-browse-people .grid.row,
-.bg-elegantfin app-collection-detail .grid,
-.bg-elegantfin app-collection-detail .grid.row,
-.bg-elegantfin app-reading-lists .grid,
-.bg-elegantfin app-reading-lists .grid.row,
-.bg-elegantfin app-want-to-read .grid,
-.bg-elegantfin app-want-to-read .grid.row,
-.bg-elegantfin app-all-collections .grid,
-.bg-elegantfin app-all-collections .grid.row,
-.bg-elegantfin app-bookmarks .grid,
-.bg-elegantfin app-bookmarks .grid.row {
+@media (min-width: 992px) {
+  :root .bg-elegantfin {
+    --page-gutter: 35px;
+  }
+}
+
+.bg-elegantfin app-root .companion-bar {
+  margin-left: 0 !important;
+  width: auto !important;
+  padding-top: var(--content-safe-start) !important;
+  padding-left: calc(var(--side-nav-reserve) + var(--page-gutter)) !important;
+  box-sizing: border-box !important;
+  transition: padding-left 0.3s ease !important;
+}
+
+/* Card grids: room for the hover scale and glow, which .grid would clip */
+.bg-elegantfin app-card-detail-layout .grid,
+.bg-elegantfin app-card-detail-layout .grid.row {
   overflow: visible !important;
   padding: 10px !important;
   gap: 0.5em !important;
+}
+
+/* Reading lists are rows, not covers: as many 30rem columns as fit, never wider than the screen */
+html body.bg-elegantfin app-reading-lists .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr)) !important;
+}
+
+/* Genre and tag tiles: the same glass panel as other text cards */
+.bg-elegantfin :is(app-browse-genres, app-browse-tags) .tag-card {
+  background: rgba(30, 40, 54, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.bg-elegantfin :is(app-browse-genres, app-browse-tags) .tag-card:not(.not-selectable):hover {
+  background: var(--card-hover-bg-color) !important;
 }
 
 .bg-elegantfin app-browse-people h6 {
@@ -2028,13 +1993,20 @@ html body.bg-elegantfin app-image img.img-placeholder {
   margin-bottom: 0 !important;
 }
 
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) {
+/* --- Immersive grids ----------------------------------------------------
+   Where the card grid is the whole page (libraries, all series, want to read,
+   collections, reading lists, bookmarks, browse), its scroller covers the
+   viewport so cards pass under the glass header. Collection detail is left
+   out: it keeps a cover and description above its grid. Every other virtual
+   scroller in Kavita keeps its place in the page. */
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) {
   position: fixed !important;
   top: 0 !important;
-  left: 0 !important;
+  bottom: 0 !important;
+  left: var(--side-nav-reserve) !important;
   right: var(--jump-bar-width) !important;
   width: auto !important;
-  height: 100vh !important;
+  height: auto !important;
   z-index: 0 !important;
   padding-top: 0 !important;
   box-sizing: border-box !important;
@@ -2044,58 +2016,171 @@ html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) {
   transition: left 0.3s ease, right 0.3s ease !important;
 }
 
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller)::-webkit-scrollbar {
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *)::-webkit-scrollbar {
   width: 0px !important;
   background: transparent !important;
 }
 
-
-
 @media (min-width: 481px) {
-
-  /* Default (Closed) */
-  html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) {
-    left: 60px !important;
-    right: calc(var(--jump-bar-width) + 10px) !important;
-  }
-
-  /* Sidebar Open Override */
-  html body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-root :is(.virtual-scroller, virtual-scroller) {
-    left: calc(var(--side-nav-width, 230px) + 20px) !important;
+  html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) {
     right: calc(var(--jump-bar-width) + 10px) !important;
   }
 }
 
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .scrollable-content {
-  padding-top: var(--content-safe-start) !important;
-  padding-left: 10px !important;
-  padding-right: 10px !important;
+/* Top spacing sits inside the grid, not on .scrollable-content: the virtual
+   scroller adds that element's offset to every jump-bar target, which parked
+   the target row under the header. */
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) .scrollable-content {
+  padding: 0 10px !important;
   box-sizing: border-box !important;
 }
 
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .total-padding {
-  padding-top: var(--content-safe-start) !important;
-  box-sizing: border-box !important;
-}
-
-@media (min-width: 992px) {
-  body.bg-elegantfin .companion-bar.companion-bar-content {
-    margin-left: 60px !important;
-    width: calc(100% - 60px) !important;
-  }
-}
-
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .grid,
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .grid.row {
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) .grid,
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) .grid.row {
   margin-top: 0 !important;
-  padding-top: 10px !important;
-  padding-left: 10px !important;
-  padding-right: 10px !important;
+  padding: calc(var(--content-safe-start) + 10px) 0 10px 10px !important;
 }
 
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) #card-detail-layout-items-container,
-html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .card-container {
+/* Kavita sizes the scroll length from the rows alone; add the grid padding */
+html body.bg-elegantfin app-root app-card-detail-layout :is(.virtual-scroller, virtual-scroller):not(app-collection-detail *) .total-padding {
+  padding-top: calc(var(--content-safe-start) + 20px) !important;
+  box-sizing: content-box !important;
+}
+
+/* --- Collection detail --------------------------------------------------
+   The cover and description stay on top; the grid takes what is left of the
+   viewport and scrolls inside it. */
+.bg-elegantfin app-collection-detail > .main-container {
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100vh - var(--content-safe-start)) !important;
+  height: calc(100dvh - var(--content-safe-start)) !important;
+  margin-top: 0 !important;
+}
+
+.bg-elegantfin app-collection-detail > .main-container > .container-fluid,
+.bg-elegantfin app-collection-detail app-card-detail-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+.bg-elegantfin app-collection-detail > .main-container > .container-fluid {
+  padding-left: 0 !important;
   padding-right: 0 !important;
+}
+
+.bg-elegantfin app-collection-detail .viewport-container {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 18rem !important;
+}
+
+.bg-elegantfin app-collection-detail :is(.content-container, .card-container) {
+  height: 100% !important;
+}
+
+/* Cards leave the box through a short fade instead of a hard edge */
+.bg-elegantfin app-collection-detail :is(.virtual-scroller, virtual-scroller) {
+  height: 100% !important;
+  max-height: none !important;
+  scrollbar-width: none !important;
+  -webkit-mask: linear-gradient(180deg, transparent 0, black 14px) !important;
+  mask: linear-gradient(180deg, transparent 0, black 14px) !important;
+}
+
+.bg-elegantfin app-collection-detail :is(.virtual-scroller, virtual-scroller)::-webkit-scrollbar {
+  width: 0px !important;
+  background: transparent !important;
+}
+
+/* The jump bar rides beside the grid here, not along the viewport edge */
+.bg-elegantfin app-collection-detail .jump-bar {
+  position: static !important;
+  height: auto !important;
+}
+
+/* --- Author page --------------------------------------------------------
+   The 200px portrait sits in a two-twelfths column that is narrower than the
+   portrait once the side nav takes its share. Size the column to it. */
+@media (min-width: 1200px) {
+  .bg-elegantfin app-person-detail .info-container>.image-container {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin-right: 1.5rem !important;
+  }
+
+  .bg-elegantfin app-person-detail .info-container>.image-container+div {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+}
+
+/* --- Settings pages -----------------------------------------------------
+   Kavita lifts each page's action button (Reset to Default, Add, Invite) into
+   the title row. That row is the glass header here, so the button takes its
+   own line at the top right of the page instead. */
+.bg-elegantfin app-settings .custom-position {
+  position: static !important;
+  width: fit-content !important;
+  margin: 0 0 0.75rem auto !important;
+}
+
+.bg-elegantfin app-settings button.custom-position {
+  display: block !important;
+}
+
+/* --- Bulk selection bar -------------------------------------------------
+   Kavita pins it to the top edge, which is behind the glass header. Float it
+   under the header instead, like the filter panel. */
+.bg-elegantfin app-bulk-operations .bulk-select-container {
+  position: fixed !important;
+  top: calc(var(--nav-offset) + 6px) !important;
+  left: calc(var(--side-nav-reserve) + (100% - var(--side-nav-reserve)) / 2) !important;
+  transform: translateX(-50%) !important;
+  width: min(560px, calc(100% - var(--side-nav-reserve) - 24px)) !important;
+  margin: 0 !important;
+  z-index: 1046 !important;
+}
+
+.bg-elegantfin app-bulk-operations .bulk-select {
+  padding: 2px 14px !important;
+  background: rgba(30, 40, 54, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 9999px !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* One row at every width */
+.bg-elegantfin app-bulk-operations .bulk-select>div {
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+
+.bg-elegantfin app-bulk-operations .bulk-select>div>* {
+  flex: none !important;
+}
+
+@media (max-width: 480px) {
+  .bg-elegantfin app-bulk-operations .bulk-select-container {
+    top: calc(var(--nav-offset) + 2px) !important;
+  }
+
+  .bg-elegantfin app-bulk-operations .bulk-select {
+    padding: 0 6px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .bg-elegantfin app-bulk-operations .bulk-select .btn {
+    padding: 4px 6px !important;
+    font-size: 0.8rem !important;
+  }
 }
 
 /* End of Theme */
@@ -2104,10 +2189,11 @@ html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .card-
   html body.bg-elegantfin app-root app-metadata-filter>div {
     position: fixed !important;
     top: var(--nav-stack-height) !important;
-    left: 50% !important;
+    /* Centred on the space beside the side nav, so the open nav never covers it */
+    left: calc(var(--side-nav-reserve) + (100% - var(--side-nav-reserve)) / 2) !important;
     right: auto !important;
     transform: translateX(-50%) !important;
-    width: min(860px, calc(100% - 140px)) !important;
+    width: min(860px, calc(100% - var(--side-nav-reserve) - 80px)) !important;
     box-sizing: border-box !important;
     z-index: 1065 !important;
     background: rgba(30, 40, 54, 0.92) !important;
@@ -2133,7 +2219,7 @@ html body.bg-elegantfin app-root :is(.virtual-scroller, virtual-scroller) .card-
   height: calc(100vh - var(--nav-offset)) !important;
 }
 
-html[style] {
+html[style]:has(body.bg-elegantfin) {
   height: 100vh !important;
   min-height: 100vh !important;
 }
@@ -2147,16 +2233,17 @@ body.bg-elegantfin[style] {
   overflow-x: hidden !important;
 }
 
-html:has(body.bg-elegantfin :is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail)),
-body.bg-elegantfin:has(:is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail)),
-body.bg-elegantfin[style]:has(:is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail)) {
+/* A page that is one immersive grid must not scroll behind it */
+html:has(body.bg-elegantfin app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail)),
+body.bg-elegantfin:has(app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail)),
+body.bg-elegantfin[style]:has(app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail)) {
   overflow: hidden !important;
   scrollbar-width: none !important;
 }
 
-html:has(body.bg-elegantfin :is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail))::-webkit-scrollbar,
-body.bg-elegantfin:has(:is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail))::-webkit-scrollbar,
-body.bg-elegantfin[style]:has(:is(virtual-scroller, .virtual-scroller)):not(:has(app-series-detail))::-webkit-scrollbar {
+html:has(body.bg-elegantfin app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail))::-webkit-scrollbar,
+body.bg-elegantfin:has(app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail))::-webkit-scrollbar,
+body.bg-elegantfin[style]:has(app-card-detail-layout :is(virtual-scroller, .virtual-scroller)):not(:has(app-collection-detail))::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
@@ -2165,7 +2252,7 @@ body.bg-elegantfin[style]:has(:is(virtual-scroller, .virtual-scroller)):not(:has
   scrollbar-width: none !important;
 }
 
-html:has(app-series-detail):has(:is(virtual-scroller, .virtual-scroller)) {
+html:has(body.bg-elegantfin app-series-detail):has(:is(virtual-scroller, .virtual-scroller)) {
   overflow: auto !important;
 }
 
@@ -2187,8 +2274,12 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
 
 .bg-elegantfin swiper-slide {
   padding-top: 5px !important;
-  width: var(--card-width) !important;
   overflow: visible !important;
+}
+
+/* Cover-card slides share one width; other slides (reviews) keep their own */
+.bg-elegantfin swiper-slide:has(.card-item-container) {
+  width: var(--card-width) !important;
 }
 
 .bg-elegantfin swiper-slide app-series-card,
@@ -2196,10 +2287,8 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
   width: 100% !important;
 }
 
-.bg-elegantfin main,
 .bg-elegantfin .main-container,
-.bg-elegantfin app-library-detail,
-.bg-elegantfin [class*="content"] {
+.bg-elegantfin app-library-detail {
   overflow: visible !important;
 }
 
@@ -2210,7 +2299,6 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
     --nav-offset: 48px;
     --nav-compact-offset: 48px;
     --nav-mobile-offset: 48px;
-    --viewport-offset: var(--nav-offset);
     --overlay-btn-inset: 6px;
     --overlay-btn-size: 28px;
     --overlay-info-height: 100%;
@@ -2221,9 +2309,6 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
     --jump-bar-width: 22px;
     --jump-btn-size: 18px;
     --jump-btn-font: 10px;
-
-    --blur-height: 120px;
-    --content-safe-start: 135px;
   }
 
   .bg-elegantfin app-library-detail .row.grid,
@@ -2246,10 +2331,6 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
   body.bg-elegantfin[style] app-root app-side-nav-companion-bar {
     top: 0 !important;
     margin-top: 0 !important;
-  }
-
-  body.bg-elegantfin[style] {
-    padding-top: var(--nav-offset) !important;
   }
 
   .bg-elegantfin .content-wrapper,
@@ -2320,12 +2401,7 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
   }
 
   .bg-elegantfin .main-container {
-    padding-top: calc(var(--content-safe-start) + var(--page-offset-delta)) !important;
     margin-top: 0 !important;
-  }
-
-  body.bg-elegantfin:not(:has(:is(virtual-scroller, .virtual-scroller))) .main-container {
-    padding-top: 60px !important;
   }
 
   .bg-elegantfin .grid,
@@ -2335,6 +2411,11 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
     grid-gap: 6px !important;
     padding: 0 8px !important;
     justify-content: center !important;
+  }
+
+  /* Genre and tag tiles hold words, not covers: two columns, not three */
+  html body.bg-elegantfin :is(app-browse-genres, app-browse-tags) .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)) !important;
   }
 
   .bg-elegantfin .grid>.card,
@@ -2407,7 +2488,7 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
     display: flex !important;
   }
 
-  .bg-elegantfin swiper-slide {
+  .bg-elegantfin swiper-slide:has(.card-item-container) {
     width: min(calc((100vw - 50px) / 3), var(--card-min-width) * 1.2) !important;
   }
 
@@ -2493,7 +2574,7 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
   height: auto !important;
 
   right: 0 !important;
-  z-index: 9999 !important;
+  z-index: 1030 !important;
 
   display: flex !important;
   flex-direction: column !important;
@@ -2646,26 +2727,6 @@ body.bg-elegantfin:has(app-series-detail):has(:is(virtual-scroller, .virtual-scr
     border: var(--side-nav-border-closed) !important;
     visibility: visible !important;
   }
-
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-series-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-person-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-dashboard .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-settings .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-server-settings .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-collection-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-reading-lists .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-want-to-read .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-all-collections .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-bookmarks .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-volume-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-chapter-detail .main-container,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-profile,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-stats,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-manga-reader,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-pdf-reader,
-  body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-book-reader {
-    padding-left: calc(var(--side-nav-width, 230px) + 20px) !important;
-  }
 }
 
 .bg-elegantfin .side-nav-container.closed .sidenav-bottom .donate .side-nav-item {
@@ -2752,6 +2813,22 @@ body.bg-elegantfin .side-nav-overlay {
     min-width: var(--side-nav-width) !important;
     max-width: var(--side-nav-width) !important;
   }
+
+  /* Kavita turns the Settings nav into a 55vw drawer over the navbar at this width.
+     Keep it inside the same panel as the main side nav: the menu button stays reachable. */
+  .bg-elegantfin .preference.side-nav-container .side-nav {
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-color: transparent !important;
+    border: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .bg-elegantfin .preference.side-nav-container {
+    background-color: var(--side-nav-mobile-bg-color) !important;
+  }
 }
 
 /* 
@@ -2759,8 +2836,7 @@ body.bg-elegantfin .side-nav-overlay {
    These styles attempt to override the internal EPUB reader styles.
    Note: This may not work if the reader is isolated in a cross-origin iframe.
 */
-.bg-elegantfin .reader-container,
-.reader-container {
+.bg-elegantfin .reader-container {
   background-color: var(--bs-body-bg) !important;
   color: var(--body-text-color) !important;
 }
@@ -2774,40 +2850,23 @@ body.bg-elegantfin .side-nav-overlay {
   color: inherit !important;
 }
 
-/* High specificity override for series detail virtual scrollers to prevent double-offsetting */
-.bg-elegantfin app-series-detail virtual-scroller,
-.bg-elegantfin app-series-detail .virtual-scroller,
-html body.bg-elegantfin app-root app-series-detail :is(.virtual-scroller, virtual-scroller),
-html body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-root app-series-detail :is(.virtual-scroller, virtual-scroller) {
+/* --- Detail pages -------------------------------------------------------
+   Series, volume and chapter pages render every card (Kavita passes
+   childHeight=1), so their lists flow with the page. */
+.bg-elegantfin :is(app-series-detail, app-volume-detail, app-chapter-detail) :is(.virtual-scroller, virtual-scroller) {
   position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
   width: 100% !important;
   height: auto !important;
-  z-index: auto !important;
+  max-height: none !important;
   overflow: visible !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  transform: none !important;
 }
 
-.bg-elegantfin app-series-detail :is(.virtual-scroller, virtual-scroller) .scrollable-content,
-html body.bg-elegantfin app-root app-series-detail :is(.virtual-scroller, virtual-scroller) .scrollable-content,
-html body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-root app-series-detail :is(.virtual-scroller, virtual-scroller) .scrollable-content {
+.bg-elegantfin :is(app-series-detail, app-volume-detail, app-chapter-detail) :is(.virtual-scroller, virtual-scroller) .scrollable-content {
   position: relative !important;
   height: auto !important;
-  width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  left: 0 !important;
+  max-height: none !important;
 }
 
-.bg-elegantfin app-series-detail :is(.virtual-scroller, virtual-scroller) .total-padding,
-html body.bg-elegantfin app-root app-series-detail :is(.virtual-scroller, virtual-scroller) .total-padding,
-html body.bg-elegantfin:has(.side-nav-container:not(.closed)) app-root app-series-detail :is(.virtual-scroller, virtual-scroller) .total-padding {
-  padding: 0 !important;
-  margin: 0 !important;
-  height: 0 !important;
-  width: 0 !important;
+.bg-elegantfin :is(app-series-detail, app-volume-detail, app-chapter-detail) :is(.virtual-scroller, virtual-scroller) .total-padding {
+  display: none !important;
 }

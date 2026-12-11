@@ -1,7 +1,7 @@
 # Why ElegantFin
 - Intentionally designed, not just re‑colored — ElegantFin reshapes spacing, depth, and hierarchy so the library reads cleanly at a glance.
 - Inspired by the [Jellyfin theme of the same name](https://github.com/lscambo13/ElegantFin).
-- **Kavita compatibility:** 0.8.8.3
+- **Kavita compatibility:** 0.9.1.4
 
 Navbar & Chrome
 - A soft “glass” header with gentle glow effects.
